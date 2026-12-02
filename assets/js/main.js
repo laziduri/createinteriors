@@ -7,6 +7,20 @@
   const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ---------- photo protection ----------
+     No right-click menu ("Save image as..."), no dragging photos out to the desktop, and (with
+     the CSS) no long-press "Save to Photos" on phones. This stops casual copying; it cannot stop
+     screenshots or someone determined using the browser's developer tools. */
+  const PROTECT = 'img, video, picture, figure, .tile, .pj-ph, .svc__item, .fz__ph, .reel, .lb, .lightbox, .about-hero, .hero__stage';
+  document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest(PROTECT)) e.preventDefault(); });
+  document.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest(PROTECT)) e.preventDefault(); });
+  $$('img').forEach(im => im.setAttribute('draggable', 'false'));
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => {
+    if (n.nodeType !== 1) return;
+    if (n.tagName === 'IMG') n.setAttribute('draggable', 'false');
+    n.querySelectorAll && n.querySelectorAll('img').forEach(im => im.setAttribute('draggable', 'false'));
+  }))).observe(document.body, { childList: true, subtree: true });
+
   /* ---------- portfolio intro: hold about 2 s, then lift away into the page ---------- */
   const ploader = $('.ploader');
   if (ploader) {
@@ -80,12 +94,12 @@
     size();
   }
 
-  /* ---------- featured zoom (home): small photo -> full screen -> shifts left -> words in ----------
+  /* ---------- featured zoom (home): small photo -> opens up in the middle -> slides left -> words in ----------
      p runs 0 -> 1 while the tall section scrolls past its sticky stage:
-       0.00-0.40  the photo zooms open from a small frame in the middle to the full screen
-       0.40-0.52  it holds full screen for a beat
-       0.52-0.78  it slides into its place on the left (on phones: the top half)
-       0.70-0.95  the words come in one after another on the right (phones: below) */
+       0.00-0.38  the photo opens from a small frame to its final size, still centred (never full screen)
+       0.38-0.46  it holds for a beat
+       0.46-0.72  it slides into its place on the left (on phones: up to the top)
+       0.62-0.90  the words come in one after another on the right (phones: below) */
   const fz = $('.fz');
   if (fz) {
     const stage = $('.fz__stage', fz), ph = $('.fz__ph', fz), img = $('img', ph), label = $('.fz__label', fz);
@@ -101,23 +115,24 @@
       const narrow = W < 861;
       const w0 = narrow ? W * 0.72 : Math.min(W * 0.42, 620), h0 = w0 * 0.66;
       const small = [(W - w0) / 2, (H - h0) / 2 + 18, w0, h0];
-      const full = [0, 0, W, H];
       const end = narrow
         ? [pad, hh + 8, W - 2 * pad, H * 0.4]
         : [pad, hh + 30, W * 0.56 - pad, H - hh - 30 - Math.max(40, H * 0.07)];
-      rects = { small, full, end };
+      // "open": the final size, but still centred on the screen
+      const open = [(W - end[2]) / 2, narrow ? (H - end[3]) / 2 : end[1], end[2], end[3]];
+      rects = { small, open, end };
       label.style.top = (small[1] - 38) + 'px';
       if (narrow) Object.assign(text.style, { left: pad + 'px', right: pad + 'px', top: (end[1] + end[3] + 22) + 'px', bottom: 'auto', justifyContent: 'flex-start' });
       else Object.assign(text.style, { left: (W * 0.56 + Math.min(72, W * 0.04)) + 'px', right: pad + 'px', top: end[1] + 'px', bottom: (H - end[1] - end[3]) + 'px', justifyContent: 'center' });
     }
     function paintFz(p) {
-      const z = seg(p, 0, 0.40), s = seg(p, 0.52, 0.78);
-      const r = z < 1 ? mixR(rects.small, rects.full, z) : mixR(rects.full, rects.end, s);
+      const z = seg(p, 0, 0.38), s = seg(p, 0.46, 0.72);
+      const r = z < 1 ? mixR(rects.small, rects.open, z) : mixR(rects.open, rects.end, s);
       ph.style.left = r[0] + 'px'; ph.style.top = r[1] + 'px'; ph.style.width = r[2] + 'px'; ph.style.height = r[3] + 'px';
       img.style.transform = `scale(${1.12 - 0.12 * z})`;
       label.style.opacity = 1 - clamp01(p / 0.12);
       ins.forEach((el, i) => {
-        const t = seg(p, 0.70 + i * 0.05, 0.82 + i * 0.05);
+        const t = seg(p, 0.62 + i * 0.05, 0.74 + i * 0.05);
         el.style.opacity = t; el.style.transform = `translateY(${(1 - t) * 22}px)`;
       });
     }
@@ -191,11 +206,36 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('menu-open'); });
   }
 
-  /* ---------- curtain page transition ---------- */
-  const curtain = $('.curtain');
+  /* ---------- page transitions ----------
+     Going to About or Contact closes a shutter: six
+     bronze slats drop in one after another with the page name in the middle, then on the new
+     page they lift away from the bottom up. Every other link (project pages and so on) keeps
+     the sideways colour wipe. The choice is stored in sessionStorage so the new page knows
+     how to open; a tiny script in <head> covers it before the first paint so nothing flashes. */
+  const curtain = $('.curtain'), shutter = $('.shutter');
+  // Home and Portfolio are left out on purpose: each has its own opening (the hero film, the
+  // falling photos), so links to them get no transition at all and go straight into it.
+  const SHUTTER_PAGES = { 'about.html': 'About us', 'contact.html': 'Contact us' };
+  const OWN_INTRO = url => !url.pathname.includes('/projects/') && /\/(index\.html|portfolio\.html)?$/.test(url.pathname);
+  const SLATS = 6, SLAT_STEP = 55, SLAT_MS = 520;
+  const shutterName = url => {
+    const parts = url.pathname.split('/'), file = parts.pop();
+    if (parts.includes('projects')) return null;
+    return Object.prototype.hasOwnProperty.call(SHUTTER_PAGES, file) ? SHUTTER_PAGES[file] : null;
+  };
   if (curtain && !reduce) {
-    if (sessionStorage.getItem('curtain') === '1') {
-      sessionStorage.removeItem('curtain');
+    const mode = sessionStorage.getItem('curtain');
+    if (mode) sessionStorage.removeItem('curtain');
+    if (mode && mode.indexOf('shutter') === 0 && shutter) {
+      $('.shutter__label', shutter).textContent = mode.slice(8);
+      shutter.classList.add('is-cover');
+      setTimeout(() => {
+        shutter.classList.remove('is-cover');
+        document.documentElement.classList.remove('is-shutter');
+        shutter.classList.add('is-out');
+        setTimeout(() => shutter.classList.remove('is-out'), SLAT_MS + SLATS * SLAT_STEP + 100);
+      }, 260);
+    } else if (mode === '1') {
       curtain.classList.add('is-cover');
       requestAnimationFrame(() => requestAnimationFrame(() => {
         curtain.classList.remove('is-cover');
@@ -212,13 +252,27 @@
       let url; try { url = new URL(href, location.href); } catch (_) { return; }
       if (url.origin !== location.origin) return;
       if (url.pathname === location.pathname && url.hash) return;
+      if (OWN_INTRO(url)) return;
       e.preventDefault();
       document.body.classList.remove('menu-open');
-      sessionStorage.setItem('curtain', '1');
-      curtain.classList.add('is-in');
-      setTimeout(() => { location.href = url.href; }, 620);
+      const name = shutter && shutterName(url);
+      if (name) {
+        sessionStorage.setItem('curtain', 'shutter:' + name);
+        $('.shutter__label', shutter).textContent = name;
+        shutter.classList.add('is-in');
+        setTimeout(() => { location.href = url.href; }, SLAT_MS + (SLATS - 1) * SLAT_STEP + 120);
+      } else {
+        sessionStorage.setItem('curtain', '1');
+        curtain.classList.add('is-in');
+        setTimeout(() => { location.href = url.href; }, 620);
+      }
     });
-    window.addEventListener('pageshow', e => { if (e.persisted) curtain.className = 'curtain'; });
+    window.addEventListener('pageshow', e => {
+      if (!e.persisted) return;
+      curtain.className = 'curtain';
+      if (shutter) shutter.className = 'shutter';
+      document.documentElement.classList.remove('is-shutter');
+    });
   }
 
   /* ---------- scroll reveal, queued left to right ----------
@@ -229,7 +283,7 @@
      slight zoom). Sections with their own motion (hero, reel, stacked process cards,
      testimonials, word-by-word statements) are left alone. */
   const Q_TEXT = 'main h1, main h2, main h3, main p, main .label, main .btn, main .ul, main .h-section, main .stats, main .page-title, .footer__brand, .footer__col, .footer__bottom';
-  const Q_PH = '.tile, .svc__item, .fh__img, .pj-ph, .pj-nav a, .contact__map, .feat__lead, .feat__row';
+  const Q_PH = '.tile, .svc__item, .fh__img, .studio__ph, .strip__item, .pj-ph, .pj-nav a, .contact__map, .feat__lead, .feat__row';
   const Q_SKIP = '.fz, .hero, .ploader, .gprev, .pstack, .reel, .quotes, .menu, .words, .tile, .svc__item, .pj-nav, .curtain, .fh__logos, .feat__row, .feat__lead, .faq__a';
   const marked = new Set($$('.fade'));
   $$(Q_PH).forEach(el => { if (!el.closest('.fade')) { el.classList.add('q-ph'); marked.add(el); } });
@@ -658,17 +712,23 @@
     }, { passive: true });
   }
 
-  /* ---------- contact form → opens the visitor's mail client ---------- */
-  const form = $('form[data-mailto]');
+  /* ---------- contact form: posts to FormSubmit, which emails the enquiry to the studio ----------
+     A normal (non-AJAX) post so the floor plan file goes along as an attachment; FormSubmit then
+     sends the visitor back here with ?sent=1 and we show a thank-you line. */
+  const form = $('form#enquiry');
   if (form) {
+    const note = $('.form__note', form);
+    if (new URLSearchParams(location.search).get('sent') === '1') {
+      note.textContent = 'Thank you, your enquiry has been sent. We will be in touch within one working day.';
+      note.classList.add('is-sent');
+      requestAnimationFrame(() => form.scrollIntoView({ block: 'center' }));
+    }
     form.addEventListener('submit', e => {
-      e.preventDefault();
-      const fd = new FormData(form);
-      const lines = [];
-      fd.forEach((v, k) => { if (typeof v === 'string' && v.trim()) lines.push(`${k}: ${v.trim()}`); });
-      const subject = encodeURIComponent('Enquiry from create-interiors.com');
-      const body = encodeURIComponent(lines.join('\n') + '\n\n(Floor plans / images can be attached to this email.)');
-      location.href = `mailto:${form.dataset.mailto}?subject=${subject}&body=${body}`;
+      if (!form.checkValidity()) { e.preventDefault(); form.reportValidity(); return; }
+      form.elements._next.value = location.origin + location.pathname + '?sent=1';
+      form.elements._replyto.value = form.elements.Email.value.trim();
+      const btn = $('button[type="submit"]', form);
+      if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
     });
   }
 

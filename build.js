@@ -17,6 +17,7 @@ const SITE = {
   name: 'CREATE Interior Architects',
   tagline: "Singapore's award-winning interior design studio",
   email: 'create1sg@gmail.com',
+  formTo: 'create1sg@gmail.com',    // contact form enquiries are delivered here (via FormSubmit)
   phone: '+65 9105 6001',
   phoneHref: '+6591056001',
   instagram: 'https://www.instagram.com/create.interiors',
@@ -24,6 +25,7 @@ const SITE = {
   year: new Date().getFullYear(),
 };
 
+const WA_PATH = 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z';   // WhatsApp glyph (Simple Icons, CC0)
 const NAV = [
   ['Home', 'index.html'],
   ['About Us', 'about.html'],
@@ -47,6 +49,7 @@ function head(r, title, desc, extra = '', active = '') {
 <meta name="description" content="${esc(desc)}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
+<link rel="icon" href="${r}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="${r}assets/img/favicon-32.png" sizes="32x32">
 <link rel="icon" href="${r}assets/img/favicon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="${r}assets/img/apple-touch-icon.png">
@@ -54,10 +57,12 @@ function head(r, title, desc, extra = '', active = '') {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,300;0,400;0,500;1,300&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${r}assets/css/style.css?v=${BUILD}">
+<script>try{var c=sessionStorage.getItem('curtain');if(c&&c.indexOf('shutter')===0)document.documentElement.classList.add('is-shutter');}catch(e){}</script>
 ${extra}
 </head>
 <body>
 <div class="curtain" aria-hidden="true"></div>
+<div class="shutter" aria-hidden="true"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><div class="shutter__label"></div></div>
 <header class="header">
   <a class="header__logo" href="${r}index.html" aria-label="${esc(SITE.name)} — home">
     <img class="logo-dark" src="${r}assets/img/logo.png" alt="CREATE">
@@ -82,7 +87,7 @@ function menu(r, active) {
     <div class="menu__aside">
       <a href="${SITE.instagram}" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor"/></svg></a>
       <a href="${SITE.facebook}" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M13.5 8.5h1.5V6h-1.5a3 3 0 0 0-3 3v1.5H9v2.5h1.5V21H13v-8h1.8l.4-2.5H13V9a.5.5 0 0 1 .5-.5z"/></svg></a>
-      <a href="https://wa.me/${SITE.phoneHref.replace('+', '')}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-3.6A8 8 0 1 1 8 19.1z"/><path d="M9 9.5c0 2.5 3 5 5.5 5.5l1-1.5-1.7-.9-.8.8c-1-.4-2-1.4-2.4-2.4l.8-.8-.9-1.7z"/></svg></a>
+      <a href="https://wa.me/${SITE.phoneHref.replace('+', '')}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg class="is-fill" viewBox="0 0 24 24"><path d="${WA_PATH}"/></svg></a>
     </div>
   </div>
   <div class="menu__foot">
@@ -120,12 +125,11 @@ function footer(r) {
         <li><a href="mailto:${SITE.email}">${SITE.email}</a></li>
         <li><a href="https://wa.me/${SITE.phoneHref.replace('+', '')}" target="_blank" rel="noopener">${SITE.phone} (WhatsApp)</a></li>
         <li>8 Ubi Road 2, #06-10, Zervex<br>Singapore 408538</li>
-        <li class="footer__careers">Careers: send your CV to <a href="mailto:${SITE.email}?subject=Application">${SITE.email}</a></li>
       </ul>
       <div class="footer__social">
         <a href="${SITE.instagram}" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor"/></svg></a>
         <a href="${SITE.facebook}" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M13.5 8.5h1.5V6h-1.5a3 3 0 0 0-3 3v1.5H9v2.5h1.5V21H13v-8h1.8l.4-2.5H13V9a.5.5 0 0 1 .5-.5z"/></svg></a>
-        <a href="https://wa.me/${SITE.phoneHref.replace('+', '')}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-3.6A8 8 0 1 1 8 19.1z"/><path d="M9 9.5c0 2.5 3 5 5.5 5.5l1-1.5-1.7-.9-.8.8c-1-.4-2-1.4-2.4-2.4l.8-.8-.9-1.7z"/></svg></a>
+        <a href="https://wa.me/${SITE.phoneHref.replace('+', '')}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg class="is-fill" viewBox="0 0 24 24"><path d="${WA_PATH}"/></svg></a>
       </div>
     </div>
   </div>
@@ -134,7 +138,7 @@ function footer(r) {
   </div>
 </footer>
 <a class="wa-float" href="https://wa.me/${SITE.phoneHref.replace('+', '')}?text=${encodeURIComponent('Hi CREATE, I would like to find out more about designing my home.')}" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-3.6A8 8 0 1 1 8 19.1z"/><path d="M9 9.5c0 2.5 3 5 5.5 5.5l1-1.5-1.7-.9-.8.8c-1-.4-2-1.4-2.4-2.4l.8-.8-.9-1.7z"/></svg>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${WA_PATH}"/></svg>
   <span>WhatsApp us</span>
 </a>
 <script src="${r}assets/js/main.js?v=${BUILD}"></script>
@@ -292,7 +296,6 @@ const FEATURES = [
   { pub: 'Tatler Asia', logo: 'tatler.svg', h: 34, when: 'Jan 2025',
     title: '7 gorgeous waterfront homes in Singapore’s prestigious Sentosa Cove',
     url: 'https://www.tatlerasia.com/homes/home-tours/most-beautiful-stunning-houses-sentosa-cove-singapore' },
-  { pub: 'Home & Decor', logo: 'home-and-decor.svg', h: 20, img: 'feature-homedecor-cover.jpg', title: 'In print' },
   { pub: 'The Straits Times', logo: 'straits-times.svg', h: 13, title: 'In print' },
   { pub: 'Home + Living', logo: 'home-plus-living.png', h: 30, title: 'In print' },
 ];
@@ -307,13 +310,9 @@ function featured(r) {
   return `
   <section class="section--tight feat" id="featured">
     <div class="row-2">
-      <div class="col-label h-section">Featured</div>
+      <h2 class="svc__title feat__title-big">Featured</h2>
       <div class="feat__intro"><p>Rick’s homes have been published in Singapore’s leading titles, from Tatler to The Straits Times, Home &amp; Decor and Home + Living.</p></div>
     </div>
-    <figure class="feat__lead">
-      <img src="${r}assets/img/press/feature-cape-royale.jpg" alt="State of the Art, Tatler Homes Singapore, April 2024" loading="lazy">
-      <figcaption><span>Tatler Homes Singapore, April 2024</span><span>State of the Art: Cape Royale, Sentosa</span></figcaption>
-    </figure>
     <ol class="feat__list">${FEATURES.map(row).join('')}
     </ol>
   </section>`;
@@ -401,9 +400,7 @@ function testimonials(r) {
     <div class="label words" style="text-align:center">What clients say</div>
     <div class="quotes">${items}
     </div>
-    <div class="quotes__bar"><i></i></div>
     <div class="quotes__dots">${TESTIMONIALS.map((_, i) => `<button${i === 0 ? ' class="is-on"' : ''} aria-label="Review ${i + 1}"></button>`).join('')}</div>
-    <a class="quotes__all" href="${REVIEWS_URL}" target="_blank" rel="noopener"><img src="${r}assets/img/press/qanvast.svg" alt="Qanvast"><span>Read all ${TESTIMONIALS.length} verified reviews</span></a>
   </section>`;
 }
 
@@ -472,7 +469,7 @@ ${HERO_VIDEO ? `
 ` + logoSlider(r) + services(r) + featuredHome(r) + `
   <section class="section--tight reel-section" id="portfolio">
     <div class="wrap reel-head">
-      <div class="label words">Portfolio</div>
+      <h2 class="svc__title reel-title">Portfolio</h2>
       <a class="reel-all" href="${r}portfolio.html">View all projects</a>
     </div>
     <div class="reel" aria-label="Selected projects">
@@ -717,7 +714,7 @@ function project(p, i) {
 /* ---------- ABOUT US (passion, ethos, achievements, designers, studio) ---------- */
 function about() {
   const r = '';
-  const strip = ['anchorvale', 'everitt-road', 'cassia'].map(s => projects.find(p => p.slug === s).images[1].name);
+  const strip = ['anchorvale', 'everitt-road', 'cassia'].map(s => projects.find(p => p.slug === s));
   return head(r, 'About Us — CREATE Interior Architects', "Singapore's award-winning designers. Our passion, ethos, achievements and the people behind CREATE Interior Design.", '', 'about.html') + `
 <main class="page wrap">
   <section class="about-hero">
@@ -779,21 +776,25 @@ function about() {
   </section>
   <hr class="rule">
 
-  <section class="section--tight row-2">
-    <div class="col-label h-section fade">Our studio</div>
+  <section class="section--tight row-2 studio">
+    <div class="studio__side">
+      <div class="col-label h-section fade">Our studio</div>
+      <figure class="studio__ph"><img src="${r}assets/img/studio-shelf.jpg" alt="Magazine features of CREATE's work framed on a shelf in the studio" loading="lazy" width="1500" height="2000"></figure>
+    </div>
     <div class="text fade">
       <p>CREATE Interior Design Studio is a Singapore-based design atelier known for crafting refined, meaningful spaces that balance aesthetic elegance with thoughtful functionality. Rooted in a passion for world-class design and a keen understanding of modern living, CREATE transforms lifestyle aspirations into environments that resonate with personality, harmony and purpose.</p>
       <p>With a collaborative spirit and a commitment to excellence, the studio brings bespoke creativity to every project, from residential sanctuaries to lifestyle-driven concepts, elevating the everyday into the exceptional.</p>
-      <ul class="ul" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 24px;text-transform:uppercase;font-size:13px;letter-spacing:.3px;color:var(--ink-2);margin-top:28px">
-        <li>Interior Design</li><li>Space Planning</li><li>Facade Design</li><li>Architecture</li>
-        <li>Residential: HDB, Condo, Landed</li><li>Commercial &amp; Galleries</li><li>Custom Joinery &amp; FF&amp;E</li><li>Project Management</li>
-      </ul>
-      <p style="margin-top:32px"><a class="btn btn--red" href="${r}contact.html">Start a project</a></p>
     </div>
   </section>
 
-  <section class="section--tight strip fade">
-    ${strip.map(n => `<img src="${web(r, n)}" alt="" loading="lazy">`).join('\n    ')}
+  <section class="section--tight see-work">
+    <div class="reel-head">
+      <h2 class="svc__title reel-title">See our work</h2>
+      <a class="reel-all" href="${r}portfolio.html">View all projects</a>
+    </div>
+    <div class="strip">
+    ${strip.map(p => `<a class="strip__item" href="${r}projects/${p.slug}/" aria-label="${esc(p.title)}"><img src="${web(r, p.images[1].name)}" alt="${esc(p.title)}" loading="lazy"></a>`).join('\n    ')}
+    </div>
   </section>
 </main>
 ` + menu(r, 'about.html') + footer(r);
@@ -819,7 +820,7 @@ function contact() {
           <div class="contact__social">
             <a href="${SITE.instagram}" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor"/></svg></a>
             <a href="${SITE.facebook}" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M13.5 8.5h1.5V6h-1.5a3 3 0 0 0-3 3v1.5H9v2.5h1.5V21H13v-8h1.8l.4-2.5H13V9a.5.5 0 0 1 .5-.5z"/></svg></a>
-            <a href="https://wa.me/${SITE.phoneHref.replace('+', '')}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-3.6A8 8 0 1 1 8 19.1z"/><path d="M9 9.5c0 2.5 3 5 5.5 5.5l1-1.5-1.7-.9-.8.8c-1-.4-2-1.4-2.4-2.4l.8-.8-.9-1.7z"/></svg></a>
+            <a href="https://wa.me/${SITE.phoneHref.replace('+', '')}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg class="is-fill" viewBox="0 0 24 24"><path d="${WA_PATH}"/></svg></a>
           </div>
         </div>
       </div>
@@ -828,7 +829,13 @@ function contact() {
     <div class="contact__form">
       <h3 class="contact__title">Start a project</h3>
       <p class="contact__sub">Share the basics and we will come back with the next steps.</p>
-      <form class="form fade" data-mailto="${SITE.email}" novalidate>
+      <form class="form fade" id="enquiry" action="https://formsubmit.co/${SITE.formTo}" method="POST" enctype="multipart/form-data" novalidate>
+        <input type="hidden" name="_subject" value="New enquiry from the CREATE website">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="_next" value="">
+        <input type="hidden" name="_replyto" value="">
+        <input type="text" name="_honey" class="form__hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="f"><label class="label" for="f-name">Name</label><input id="f-name" name="Name" required autocomplete="name"></div>
         <div class="f"><label class="label" for="f-phone">Phone number</label><input id="f-phone" name="Phone" type="tel" autocomplete="tel"></div>
         <div class="f"><label class="label" for="f-email">Email</label><input id="f-email" name="Email" type="email" required autocomplete="email"></div>
@@ -846,12 +853,12 @@ function contact() {
             <option>$60,000 to $80,000</option><option>$80,000 to $100,000</option><option>$100,000 to $120,000</option><option>Above $120,000</option>
           </select>
         </div>
-        <div class="f"><label class="label" for="f-plan">Floor plan</label><input id="f-plan" name="Floor plan" type="file" accept=".pdf,.jpg,.jpeg,.png"></div>
+        <div class="f"><label class="label" for="f-plan">Floor plan</label><input id="f-plan" name="attachment" type="file" accept=".pdf,.jpg,.jpeg,.png"></div>
         <div class="f full"><label class="label" for="f-scope">Project scope &amp; requirements</label><textarea id="f-scope" name="Project scope"></textarea></div>
         <div class="f full"><label class="label" for="f-insp">Design inspiration / interior styles / Pinterest board</label><textarea id="f-insp" name="Design inspiration"></textarea></div>
         <div class="f full"><label class="label" for="f-more">Additional information</label><textarea id="f-more" name="Additional information"></textarea></div>
         <div class="f full"><button class="btn btn--red" type="submit">Send a message</button></div>
-        <div class="form__note">Submitting opens your email app with the details filled in. Attach your floor plan there, or WhatsApp us directly.</div>
+        <div class="form__note" role="status">We reply within one working day. For anything urgent, WhatsApp us directly.</div>
       </form>
     </div>
   </section>

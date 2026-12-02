@@ -105,18 +105,15 @@
   });
   window.addEventListener('scroll', () => { if ((CUT > 0 || START_ON_SCROLL) && phase === 'front' && window.scrollY > 0) zoomIn(); setDark(); }, { passive: true });
 
-  // The film is the welcome: it plays only the first time someone lands on the home page.
-  // After that (going back to Home, opening it in another tab, coming back later the same
-  // day) the hero opens straight on the inside frame with the headline. It is marked as seen
-  // as soon as it is offered, so leaving mid-way does not make it play again. It plays again
-  // only after 12 hours away.
-  const SEEN_KEY = 'create-hero-seen', SEEN_FOR = 12 * 60 * 60 * 1000;
+  // The film is the welcome: it plays every time the site is opened in a new tab or window.
+  // Within that tab, going back to Home later opens straight on the inside frame with the
+  // headline (sessionStorage is per tab, so a fresh tab always gets the film). It is marked
+  // as seen as soon as it is offered, so leaving mid-way does not make it play again there.
   let seen = false;
   try {
-    const t = +localStorage.getItem(SEEN_KEY) || 0;
-    seen = Date.now() - t < SEEN_FOR || sessionStorage.getItem('hero-inside') === '1';
-    if (!seen) localStorage.setItem(SEEN_KEY, String(Date.now()));
+    seen = sessionStorage.getItem('hero-inside') === '1';
     sessionStorage.setItem('hero-inside', '1');
+    localStorage.removeItem('create-hero-seen');   // old 12-hour flag, no longer used
   } catch (_) {}
 
   // Back button: the browser may restore the page exactly as it was left, even mid-film.
