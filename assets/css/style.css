@@ -1203,7 +1203,7 @@ body.is-loading { overflow: hidden; }
 /* ==========================================================================
    Footer in the logo's bronze, with light text and the white logo
    ========================================================================== */
-.footer { background: #56452c; color: #e9e2d6; border-top: 0; }
+.footer { background: #181613; color: #e9e2d6; border-top: 0; }   /* near-black, a touch warm: matches the dark Our Process section */
 .footer__brand p, .footer__col li { color: rgba(233, 226, 214, 0.78); }
 .footer__col .h-section { color: #fff; }
 .footer__col a:hover, .footer__cta:hover { color: #fff; }

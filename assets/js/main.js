@@ -549,7 +549,6 @@
 
   /* ---------- process cards: title bars stack via sticky; the covered photo dims a little ---------- */
   const pcards = $$('.pcard');
-  const darkBlocks = $$('.process');
   if (pcards.length && !reduce) {
     function stack() {
       pcards.forEach((card, i) => {
@@ -559,13 +558,22 @@
         const p = Math.min(1, Math.max(0, (r.bottom - nr.top) / r.height));   // how far the next card covers this photo
         photo.style.opacity = 1 - p * 0.6;
       });
-      // white logo + links while a dark block sits under the header
-      const dark = darkBlocks.some(b => { const r = b.getBoundingClientRect(); return r.top < 70 && r.bottom > 70; });
-      document.body.classList.toggle('on-dark', dark);
     }
     window.addEventListener('scroll', stack, { passive: true });
     window.addEventListener('resize', stack);
     stack();
+  }
+
+  /* ---------- white logo + links while a dark block (Our Process, the footer) sits under the header ---------- */
+  const darkBlocks = $$('.process, .footer');
+  if (darkBlocks.length) {
+    const headerTone = () => {
+      const dark = darkBlocks.some(b => { const r = b.getBoundingClientRect(); return r.top < 70 && r.bottom > 70; });
+      document.body.classList.toggle('on-dark', dark);
+    };
+    window.addEventListener('scroll', headerTone, { passive: true });
+    window.addEventListener('resize', headerTone);
+    headerTone();
   }
 
   /* ---------- milestones line fills as you scroll ---------- */
