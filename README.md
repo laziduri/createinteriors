@@ -55,14 +55,17 @@ highlight in the statement.
 
 ## Portfolio grid (portfolio.html)
 
-Uniform 4-column grid. Hovering a tile makes the neighbouring tiles combine into one panel
-that plays the project's photos while the rest of the grid dims. With every photo the panel
-re-combines into a different block of cells, so its shape keeps changing:
-2x2, a full row (4x1), 3x2, 2x2, the full two rows (4x2), 2x1, and round again. The block
-always contains the cell under the pointer and never leaves the grid. The sequence and
-pace are `SHAPES` and `STEP` in `assets/js/main.js`. Photos are decoded off-screen before
-they are shown so the shape animation never stalls. Tiles filter by tag (`residential`,
-`commercial`, `hdb`, `condo`, `landed`) and by the search box.
+Uniform 4-column grid of 3:4 cards, each with the project name and area underneath.
+Hovering a card opens a large preview over the 2 x 2 block on the other half of the grid
+(as in brilliancetech.ai's "grid to full preview"), so the hovered card stays in view and
+nothing dims. The preview first shows the photo as four cards sitting in those four cells,
+then the gaps close and they join into one picture. That split happens once, on opening;
+after that the photos simply play, one crossfade every 1.6 s. The photos each project plays are hand-picked in `HOVER` in `build.js`
+(indexes into its list in `data/projects.json`), chosen because they crop well into that
+portrait frame. Tiles filter by tag and by the search box.
+
+On arrival the page shows a short intro: "Our Portfolio" with his photos drifting down,
+then after about 2 s the intro sinks and fades into the page.
 
 ## Home reel
 

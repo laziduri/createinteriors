@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,300;0,400;0,500;1,300&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=mwcacwe1">
+<link rel="stylesheet" href="assets/css/style.css?v=mx5u6mwc">
 
 </head>
 <body>
@@ -41,11 +41,27 @@
         <source src="assets/video/hero-720.mp4" type="video/mp4">
       </video>
       <img class="hero__intro-logo" src="assets/img/logo-white.png" alt="" aria-hidden="true">
+      <div class="hero__cue" aria-hidden="true"><span class="hero__cue-txt hero__cue-txt--mouse">Scroll to enter</span><span class="hero__cue-txt hero__cue-txt--touch">Swipe up to enter</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
       <div class="hero__words" aria-hidden="true"><span>Imagine</span><span>Design</span><span>Create</span></div>
       <div class="hero__copy">
         <h1>Singapore's award winning designers</h1>
         <div class="sub">Create Interior Architects</div>
       </div>
+      <a class="hero__press" href="about.html#featured" aria-label="As featured in: see our press features">
+        <div class="hero__press-label">As featured in</div>
+        <div class="hero__press-reel">
+          <ul class="hero__press-logos">
+            <li><img src="assets/img/press/tatler.svg" alt="Singapore Tatler" style="--h:30px"></li>
+            <li><img src="assets/img/press/straits-times.svg" alt="The Straits Times" style="--h:11px"></li>
+            <li><img src="assets/img/press/home-and-decor.svg" alt="Home &amp; Decor" style="--h:17px"></li>
+            <li><img src="assets/img/press/home-plus-living.png" alt="Home + Living" style="--h:25px"></li>
+            <li aria-hidden="true"><img src="assets/img/press/tatler.svg" alt="" style="--h:30px"></li>
+            <li aria-hidden="true"><img src="assets/img/press/straits-times.svg" alt="" style="--h:11px"></li>
+            <li aria-hidden="true"><img src="assets/img/press/home-and-decor.svg" alt="" style="--h:17px"></li>
+            <li aria-hidden="true"><img src="assets/img/press/home-plus-living.png" alt="" style="--h:25px"></li>
+          </ul>
+        </div>
+      </a>
     </div>
   </section>
 
@@ -68,11 +84,44 @@
         <div class="logos__item"><img src="assets/img/logos/goodrich.png" alt="Goodrich" loading="lazy"></div>
     </div></div>
   </section>
-  <section class="section intro wrap">
-    <div class="label words">World builders</div>
-    <h2 class="h-light h-statement words">We craft spaces, forms &amp; experiences<br>that reflect our clients' passions &amp; aspirations.<br>With each project, a world of its own.<br>We are CREATE.</h2>
+  <section class="section wrap svc" id="services">
+    <div class="svc__text">
+      <h2 class="svc__title">Our Services</h2>
+      <p>From a first HDB home to a Good Class Bungalow, a heritage shophouse or a gallery, we design the whole space: layout, materials, lighting and joinery, through to building it and handing it over ready to live in.</p>
+      <a class="svc__link" href="contact.html">Start a project</a>
+    </div>
+    <div class="svc__grid">
+      <a class="svc__item q-ph" href="projects/anchorvale/"><img src="assets/img/web/3.jpg" alt="HDB Homes" loading="lazy" decoding="async"><span class="svc__name">HDB Homes</span></a>
+      <a class="svc__item q-ph" href="projects/grand_duchess/"><img src="assets/img/web/GD-01.jpg" alt="Condominiums" loading="lazy" decoding="async"><span class="svc__name">Condominiums</span></a>
+      <a class="svc__item q-ph" href="projects/cassia/"><img src="assets/img/web/IMG_0556.jpg" alt="Landed &amp; Bungalows" loading="lazy" decoding="async"><span class="svc__name">Landed &amp; Bungalows</span></a>
+      <a class="svc__item q-ph" href="projects/everitt-road/"><img src="assets/img/web/IMG_0399.jpg" alt="Shophouses" loading="lazy" decoding="async"><span class="svc__name">Shophouses</span></a>
+      <a class="svc__item q-ph" href="projects/chan/"><img src="assets/img/web/ID_0082-scaled.jpg" alt="Conservation Houses" loading="lazy" decoding="async"><span class="svc__name">Conservation Houses</span></a>
+      <a class="svc__item q-ph" href="projects/mandarin-gallery/"><img src="assets/img/web/IMG_0505.jpg" alt="Commercial &amp; Galleries" loading="lazy" decoding="async"><span class="svc__name">Commercial &amp; Galleries</span></a>
+      <a class="svc__item q-ph" href="projects/cassia/"><img src="assets/img/web/IMG_0553.jpg" alt="Architecture &amp; Facade" loading="lazy" decoding="async"><span class="svc__name">Architecture &amp; Facade</span></a>
+      <a class="svc__item q-ph" href="contact.html"><img src="assets/img/web/Maplewoods-24-scaled.jpg" alt="Design &amp; Build" loading="lazy" decoding="async"><span class="svc__name">Design &amp; Build</span></a>
+    </div>
   </section>
-
+  <section class="fz" id="featured">
+    <div class="fz__stage">
+      <div class="fz__label">As featured in</div>
+      <a class="fz__ph" href="about.html#featured" aria-label="See our press features"><img src="assets/img/press/cape-royale-living.jpg" alt="Cape Royale apartment, featured in Tatler Homes Singapore, April 2024" loading="lazy"></a>
+      <div class="fz__text">
+        <h2 class="svc__title fz__in">Featured</h2>
+        <p class="fz__in">Rick’s homes have been published in Singapore’s leading titles. Most recently, an art collector’s Cape Royale apartment in Tatler Homes Singapore, April 2024.</p>
+        <div class="fh__reel fz__in"><ul class="fh__logos">
+        <li><img src="assets/img/press/original/tatler.svg" alt="Singapore Tatler" style="height:36px"></li>
+        <li><img src="assets/img/press/original/straits-times.svg" alt="The Straits Times" style="height:13px"></li>
+        <li><img src="assets/img/press/original/home-and-decor.svg" alt="Home &amp; Decor" style="height:20px"></li>
+        <li><img src="assets/img/press/original/home-plus-living.png" alt="Home + Living" style="height:30px"></li>
+        <li aria-hidden="true"><img src="assets/img/press/original/tatler.svg" alt="" style="height:36px"></li>
+        <li aria-hidden="true"><img src="assets/img/press/original/straits-times.svg" alt="" style="height:13px"></li>
+        <li aria-hidden="true"><img src="assets/img/press/original/home-and-decor.svg" alt="" style="height:20px"></li>
+        <li aria-hidden="true"><img src="assets/img/press/original/home-plus-living.png" alt="" style="height:30px"></li>
+        </ul></div>
+        <a class="svc__link fz__in" href="about.html#featured">See all features</a>
+      </div>
+    </div>
+  </section>
   <section class="section--tight reel-section" id="portfolio">
     <div class="wrap reel-head">
       <div class="label words">Portfolio</div>
@@ -164,60 +213,6 @@
     </div>
   </section>
 
-  <section class="section wrap milestones" id="milestones">
-    <div class="intro" style="min-height:0">
-      <div class="label words">Our milestones</div>
-      <h2 class="h-light h-statement words">A decade of homes, spaces<br>and the people who live in them.</h2>
-    </div>
-    <div class="ms-list">
-      <div class="ms-line"><i class="ms-line__fill"></i></div>
-      <article class="ms ms--left">
-        <div class="ms__media fade"><img src="assets/img/web/IMG_0347.jpg" alt="" loading="lazy"></div>
-        <div class="ms__text fade">
-          <div class="ms__dot"></div>
-          <div class="ms__when">2014</div>
-          <h3 class="h-title">The beginning</h3>
-          <p>Rick, a multifaceted designer with a background in product design, founds CREATE in Singapore to craft spaces, forms and experiences that reflect each client’s passions and aspirations.</p>
-        </div>
-      </article>
-      <article class="ms ms--right">
-        <div class="ms__media fade"><img src="assets/img/web/IMG_0395.jpg" alt="" loading="lazy"></div>
-        <div class="ms__text fade">
-          <div class="ms__dot"></div>
-          <div class="ms__when">2016</div>
-          <h3 class="h-title">In print</h3>
-          <p>Early homes catch the eye of The Straits Times and the leading interior titles Home &amp; Décor, Designaire and Home + Living, the first of twelve media features to date.</p>
-        </div>
-      </article>
-      <article class="ms ms--left">
-        <div class="ms__media fade"><img src="assets/img/web/IMG_0553.jpg" alt="" loading="lazy"></div>
-        <div class="ms__text fade">
-          <div class="ms__dot"></div>
-          <div class="ms__when">2018</div>
-          <h3 class="h-title">A community of designers</h3>
-          <p>The studio grows into a community of passionate designers and planners from Singapore, Malaysia and the Philippines, working as an integrated spatial-design practice.</p>
-        </div>
-      </article>
-      <article class="ms ms--right">
-        <div class="ms__media fade"><img src="assets/img/web/IMG_0511.jpg" alt="" loading="lazy"></div>
-        <div class="ms__text fade">
-          <div class="ms__dot"></div>
-          <div class="ms__when">2021</div>
-          <h3 class="h-title">Awards</h3>
-          <p>Five design awards and recognition from Qanvast and Houzz, with over 150 projects designed and 120 realised across residential and commercial work.</p>
-        </div>
-      </article>
-      <article class="ms ms--left">
-        <div class="ms__media fade"><img src="assets/img/web/Maplewoods-24-scaled.jpg" alt="" loading="lazy"></div>
-        <div class="ms__text fade">
-          <div class="ms__dot"></div>
-          <div class="ms__when">Today</div>
-          <h3 class="h-title">World building</h3>
-          <p>From HDB flats and condominiums to landed homes and galleries, every project begins upstream with a single idea strong enough to guide the whole world we build around it.</p>
-        </div>
-      </article>
-    </div>
-  </section>
   <section class="process" id="process">
     <div class="wrap process__grid">
       <div class="process__head">
@@ -269,28 +264,95 @@
       </div>
     </div>
   </section>
+  <section class="section wrap faq" id="faq">
+    <div class="faq__head">
+      <h2 class="svc__title">FAQ</h2>
+      <p>Still deciding? These are the questions homeowners ask us first.</p>
+      <a class="svc__link" href="contact.html">Ask us something else</a>
+    </div>
+    <div class="faq__list">
+      <details class="faq__item" open>
+        <summary><span>What kinds of projects do you take on?</span><i aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>HDB flats, condominiums, landed homes and Good Class Bungalows, shophouses and conservation houses, and commercial spaces such as galleries. We also design facades and architecture for landed homes.</p></div>
+      </details>
+      <details class="faq__item">
+        <summary><span>Do you only design, or do you build it too?</span><i aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>Both. The same team takes your home from the first sketch through detailed drawings, sourcing and the works on site, to handover. You have one point of contact the whole way.</p></div>
+      </details>
+      <details class="faq__item">
+        <summary><span>What happens at the first meeting?</span><i aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>We listen. We ask how you live, what you love, your budget and your key dates. A site visit and measurements follow, so the design starts from the real space.</p></div>
+      </details>
+      <details class="faq__item">
+        <summary><span>How much will my renovation cost?</span><i aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>It depends on the size of the space and how much is built in. Every item is drawn and priced before work starts, so you see the full quotation up front, with no surprises on site.</p></div>
+      </details>
+      <details class="faq__item">
+        <summary><span>How long does it take?</span><i aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>It depends on the scope. At the start we agree a schedule with your key dates, including when to choose appliances and furniture, so the works stay on track. Our clients’ reviews mention homes handed over on time.</p></div>
+      </details>
+      <details class="faq__item">
+        <summary><span>How do we get started?</span><i aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>Send us a message on WhatsApp or through the contact page with your property type, size and a rough budget. A floor plan helps if you have one.</p></div>
+      </details>
+    </div>
+  </section>
   <section class="section wrap testimonials" id="testimonials">
     <div class="label words" style="text-align:center">What clients say</div>
     <div class="quotes">
       <figure class="quote is-on">
-        <blockquote>Rick understood how we wanted to live before we could put it into words. The home feels calm, considered and completely ours.</blockquote>
-        <figcaption><span class="who">Homeowner</span><span class="where">Maplewoods</span></figcaption>
+        <blockquote>What Rick comes across to my wife and I is that he is a responsible ID who takes care of and thinks about the needs of homeowners. His keen eye in details is second to none.</blockquote>
+        <figcaption>
+          <span class="quote__by"><span class="who">Charles</span><span class="where">Anchorvale Crescent</span></span>
+          <a class="quote__src" href="https://qanvast.com/sg/reviews/company/1154" target="_blank" rel="noopener" aria-label="Verified review on Qanvast"><span>Verified review on</span><img src="assets/img/press/qanvast.svg" alt="Qanvast"></a>
+        </figcaption>
       </figure>
       <figure class="quote">
-        <blockquote>Every detail was drawn, priced and checked before anything was built. No surprises on site, and the finish is exactly what we were shown.</blockquote>
-        <figcaption><span class="who">Homeowner</span><span class="where">Bedok South</span></figcaption>
+        <blockquote>Our ID, Ricky really cares about his design &amp; work. He is a very passionate &amp; artistic ID. Overall, I am very happy the outcome of my house.</blockquote>
+        <figcaption>
+          <span class="quote__by"><span class="who">Tristan</span><span class="where">Whampoa Dew</span></span>
+          <a class="quote__src" href="https://qanvast.com/sg/reviews/company/1154" target="_blank" rel="noopener" aria-label="Verified review on Qanvast"><span>Verified review on</span><img src="assets/img/press/qanvast.svg" alt="Qanvast"></a>
+        </figcaption>
       </figure>
       <figure class="quote">
-        <blockquote>They turned a standard flat into a space our friends keep asking about. Warm, practical and beautifully lit.</blockquote>
-        <figcaption><span class="who">Homeowner</span><span class="where">Choa Chu Kang</span></figcaption>
+        <blockquote>Andrew was clear and detailed in his planning and worked closely with us to meet the different deadlines. He provided prompt updates and pics of the reno work and this really gave us assurance on the quality of the work.</blockquote>
+        <figcaption>
+          <span class="quote__by"><span class="who">Raymond Teng</span><span class="where">BTO</span></span>
+          <a class="quote__src" href="https://qanvast.com/sg/reviews/company/1154" target="_blank" rel="noopener" aria-label="Verified review on Qanvast"><span>Verified review on</span><img src="assets/img/press/qanvast.svg" alt="Qanvast"></a>
+        </figcaption>
       </figure>
       <figure class="quote">
-        <blockquote>A gallery needs to disappear behind the art. CREATE gave us a raw, confident shell that does exactly that.</blockquote>
-        <figcaption><span class="who">Gallery director</span><span class="where">Mandarin Gallery</span></figcaption>
+        <blockquote>Rick’s designs were impressive and I really like his bold choices in materials and colours. Rick was very prompt in his replies and delivered the house on time.</blockquote>
+        <figcaption>
+          <span class="quote__by"><span class="who">Noor Ashah</span><span class="where">Geylang Bahru</span></span>
+          <a class="quote__src" href="https://qanvast.com/sg/reviews/company/1154" target="_blank" rel="noopener" aria-label="Verified review on Qanvast"><span>Verified review on</span><img src="assets/img/press/qanvast.svg" alt="Qanvast"></a>
+        </figcaption>
+      </figure>
+      <figure class="quote">
+        <blockquote>The overall experience working with them was fantastic. We really love how the kitchen came up to be, was beyond my expectations.</blockquote>
+        <figcaption>
+          <span class="quote__by"><span class="who">Nur Shazlina</span><span class="where">Yishun</span></span>
+          <a class="quote__src" href="https://qanvast.com/sg/reviews/company/1154" target="_blank" rel="noopener" aria-label="Verified review on Qanvast"><span>Verified review on</span><img src="assets/img/press/qanvast.svg" alt="Qanvast"></a>
+        </figcaption>
+      </figure>
+      <figure class="quote">
+        <blockquote>They have forward thinking designs which are unique and they are able to meet my needs. The whole renovation went on very smoothly and was completed on time.</blockquote>
+        <figcaption>
+          <span class="quote__by"><span class="who">Wee Ng</span><span class="where">Fort Canning</span></span>
+          <a class="quote__src" href="https://qanvast.com/sg/reviews/company/1154" target="_blank" rel="noopener" aria-label="Verified review on Qanvast"><span>Verified review on</span><img src="assets/img/press/qanvast.svg" alt="Qanvast"></a>
+        </figcaption>
+      </figure>
+      <figure class="quote">
+        <blockquote>We really like the service and workmanship done by this firm. Overall, the id is good and managed the whole project very well. We are very happy with how our house turned out to be.</blockquote>
+        <figcaption>
+          <span class="quote__by"><span class="who">Mdm Sujirah</span><span class="where">Woodlands Avenue 5</span></span>
+          <a class="quote__src" href="https://qanvast.com/sg/reviews/company/1154" target="_blank" rel="noopener" aria-label="Verified review on Qanvast"><span>Verified review on</span><img src="assets/img/press/qanvast.svg" alt="Qanvast"></a>
+        </figcaption>
       </figure>
     </div>
     <div class="quotes__bar"><i></i></div>
-    <div class="quotes__dots"><button class="is-on" aria-label="Quote 1"></button><button aria-label="Quote 2"></button><button aria-label="Quote 3"></button><button aria-label="Quote 4"></button></div>
+    <div class="quotes__dots"><button class="is-on" aria-label="Review 1"></button><button aria-label="Review 2"></button><button aria-label="Review 3"></button><button aria-label="Review 4"></button><button aria-label="Review 5"></button><button aria-label="Review 6"></button><button aria-label="Review 7"></button></div>
+    <a class="quotes__all" href="https://qanvast.com/sg/reviews/company/1154" target="_blank" rel="noopener"><img src="assets/img/press/qanvast.svg" alt="Qanvast"><span>Read all 7 verified reviews</span></a>
   </section>
 </main>
 
@@ -316,7 +378,7 @@
 <footer class="footer">
   <div class="wrap footer__top">
     <div class="footer__brand">
-      <a href="index.html"><img src="assets/img/logo.png" alt="CREATE"></a>
+      <a href="index.html"><img src="assets/img/logo-white.png" alt="CREATE"></a>
       <p>Singapore's award winning interior design studio. Thoughtful, immersive homes and spaces that blend concept, craft and culture.</p>
     </div>
     <div class="footer__col">
@@ -357,10 +419,13 @@
   </div>
   <div class="wrap footer__bottom">
     <span>&copy; 2026 CREATE Interior Design Co. All rights reserved.</span>
-    <a href="contact.html" class="footer__cta">Start a project</a>
   </div>
 </footer>
-<script src="assets/js/main.js?v=mwcacwe1"></script>
-<script src="assets/js/hero-video.js?v=mwcacwe1"></script>
+<a class="wa-float" href="https://wa.me/6591056001?text=Hi%20CREATE%2C%20I%20would%20like%20to%20find%20out%20more%20about%20designing%20my%20home." target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-3.6A8 8 0 1 1 8 19.1z"/><path d="M9 9.5c0 2.5 3 5 5.5 5.5l1-1.5-1.7-.9-.8.8c-1-.4-2-1.4-2.4-2.4l.8-.8-.9-1.7z"/></svg>
+  <span>WhatsApp us</span>
+</a>
+<script src="assets/js/main.js?v=mx5u6mwc"></script>
+<script src="assets/js/hero-video.js?v=mx5u6mwc"></script>
 </body>
 </html>

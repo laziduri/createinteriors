@@ -65,7 +65,9 @@ def evict_stale(port):
 
 if __name__ == '__main__':
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8790
-    os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    # optional second argument: a sub-folder to serve instead (e.g. preview-sidescroll)
+    os.chdir(os.path.join(root, sys.argv[2]) if len(sys.argv) > 2 else root)
     evict_stale(port)
     ThreadingHTTPServer.allow_reuse_address = True
     ThreadingHTTPServer(('127.0.0.1', port), RangeHandler).serve_forever()

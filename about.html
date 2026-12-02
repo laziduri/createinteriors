@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,300;0,400;0,500;1,300&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=mwcacwe1">
+<link rel="stylesheet" href="assets/css/style.css?v=mx5u6mwc">
 
 </head>
 <body>
@@ -33,10 +33,12 @@
 </header>
 
 <main class="page wrap">
-  <div class="page-title"><h1 class="label">About us</h1></div>
-
-  <section class="section--tight intro" style="text-align:left;min-height:0">
-    <h2 class="h-light h-statement words" style="margin:0;max-width:980px">Singapore's award winning designers.</h2>
+  <section class="about-hero">
+    <img src="assets/img/press/cape-royale-living.jpg" alt="Living room of the Cape Royale apartment in Sentosa, with a red sculpture and sea views" fetchpriority="high">
+    <div class="about-hero__copy">
+      <h1 class="about-hero__label">About us</h1>
+      <p class="about-hero__title">Singapore's award winning designers.</p>
+    </div>
   </section>
 
   <section class="section--tight row-2">
@@ -60,16 +62,118 @@
   </section>
   <hr class="rule">
 
-  <section class="section--tight row-2">
-    <div class="col-label h-section fade">Our achievements</div>
-    <div class="stats fade">
-      <div><div class="n">15,603</div><div class="l label">Total sqm designed</div></div>
-      <div><div class="n">1,350</div><div class="l label">Largest project in sqm</div></div>
-      <div><div class="n">38</div><div class="l label">Smallest project in sqm</div></div>
-      <div><div class="n">153</div><div class="l label">Projects designed</div></div>
-      <div><div class="n">120</div><div class="l label">Projects realised</div></div>
-      <div><div class="n">5</div><div class="l label">Awards clinched</div></div>
-      <div><div class="n">12</div><div class="l label">Media title features</div></div>
+  <section class="section--tight stats3">
+    <div class="h-section stats3__label">Our achievements</div>
+    <div class="stats3__row">
+      <div><div class="n" data-count="153">153</div><div class="l label">Projects designed</div></div>
+      <div><div class="n" data-count="5">5</div><div class="l label">Awards clinched</div></div>
+      <div><div class="n" data-count="12">12</div><div class="l label">Media title features</div></div>
+    </div>
+  </section>
+  <hr class="rule">
+
+  <section class="section--tight feat" id="featured">
+    <div class="row-2">
+      <div class="col-label h-section">Featured</div>
+      <div class="feat__intro"><p>Rick’s homes have been published in Singapore’s leading titles, from Tatler to The Straits Times, Home &amp; Decor and Home + Living.</p></div>
+    </div>
+    <figure class="feat__lead">
+      <img src="assets/img/press/feature-cape-royale.jpg" alt="State of the Art, Tatler Homes Singapore, April 2024" loading="lazy">
+      <figcaption><span>Tatler Homes Singapore, April 2024</span><span>State of the Art: Cape Royale, Sentosa</span></figcaption>
+    </figure>
+    <ol class="feat__list">
+      <li class="feat__row">
+        <div class="feat__when">Apr 2024</div>
+        <div class="feat__logo"><img src="assets/img/press/original/tatler.svg" alt="Tatler Homes Singapore" style="height:34px"></div>
+        <div class="feat__what"><div class="feat__pub">Tatler Homes Singapore</div><div class="feat__title">State of the Art</div><p>Print feature on an art collector’s Cape Royale apartment in Sentosa, 2,500 sq ft with ocean views.</p></div>
+        <div class="feat__go"></div>
+      </li>
+      <li class="feat__row">
+        <div class="feat__when">Apr 2024</div>
+        <div class="feat__logo"><img src="assets/img/press/original/tatler.svg" alt="Tatler Asia" style="height:34px"></div>
+        <div class="feat__what"><div class="feat__pub">Tatler Asia</div><div class="feat__title">Home tour: An art collector’s elevated Sentosa apartment with enviable ocean views</div></div>
+        <div class="feat__go"><a href="https://www.tatlerasia.com/homes/home-tours/art-collector-sentosa-apartment-with-ocean-views-livspace" target="_blank" rel="noopener">Read article</a></div>
+      </li>
+      <li class="feat__row">
+        <div class="feat__when">Jan 2025</div>
+        <div class="feat__logo"><img src="assets/img/press/original/tatler.svg" alt="Tatler Asia" style="height:34px"></div>
+        <div class="feat__what"><div class="feat__pub">Tatler Asia</div><div class="feat__title">7 gorgeous waterfront homes in Singapore’s prestigious Sentosa Cove</div></div>
+        <div class="feat__go"><a href="https://www.tatlerasia.com/homes/home-tours/most-beautiful-stunning-houses-sentosa-cove-singapore" target="_blank" rel="noopener">Read article</a></div>
+      </li>
+      <li class="feat__row">
+        <div class="feat__when"></div>
+        <div class="feat__logo"><img src="assets/img/press/original/home-and-decor.svg" alt="Home &amp; Decor" style="height:20px"></div>
+        <div class="feat__what"><div class="feat__pub">Home &amp; Decor</div><div class="feat__title">In print</div></div>
+        <div class="feat__go"><img class="feat__cover" src="assets/img/press/feature-homedecor-cover.jpg" alt="Home &amp; Decor cover" loading="lazy"></div>
+      </li>
+      <li class="feat__row">
+        <div class="feat__when"></div>
+        <div class="feat__logo"><img src="assets/img/press/original/straits-times.svg" alt="The Straits Times" style="height:13px"></div>
+        <div class="feat__what"><div class="feat__pub">The Straits Times</div><div class="feat__title">In print</div></div>
+        <div class="feat__go"></div>
+      </li>
+      <li class="feat__row">
+        <div class="feat__when"></div>
+        <div class="feat__logo"><img src="assets/img/press/original/home-plus-living.png" alt="Home + Living" style="height:30px"></div>
+        <div class="feat__what"><div class="feat__pub">Home + Living</div><div class="feat__title">In print</div></div>
+        <div class="feat__go"></div>
+      </li>
+    </ol>
+  </section>
+  <hr class="rule">
+
+  <section class="section wrap milestones" id="milestones">
+    <div class="intro" style="min-height:0">
+      <div class="label words">Our milestones</div>
+      <h2 class="h-light h-statement words">A decade of homes, spaces<br>and the people who live in them.</h2>
+    </div>
+    <div class="ms-list">
+      <div class="ms-line"><i class="ms-line__fill"></i></div>
+      <article class="ms ms--left">
+        <div class="ms__media fade"><img src="assets/img/web/IMG_0347.jpg" alt="" loading="lazy"></div>
+        <div class="ms__text fade">
+          <div class="ms__dot"></div>
+          <div class="ms__when">2014</div>
+          <h3 class="h-title">The beginning</h3>
+          <p>Rick, a multifaceted designer with a background in product design, founds CREATE in Singapore to craft spaces, forms and experiences that reflect each client’s passions and aspirations.</p>
+        </div>
+      </article>
+      <article class="ms ms--right">
+        <div class="ms__media fade"><img src="assets/img/web/IMG_0395.jpg" alt="" loading="lazy"></div>
+        <div class="ms__text fade">
+          <div class="ms__dot"></div>
+          <div class="ms__when">2016</div>
+          <h3 class="h-title">In print</h3>
+          <p>Early homes catch the eye of Singapore Tatler, The Straits Times, Home &amp; Decor and Home + Living, the first of twelve media features to date.</p>
+        </div>
+      </article>
+      <article class="ms ms--left">
+        <div class="ms__media fade"><img src="assets/img/web/IMG_0553.jpg" alt="" loading="lazy"></div>
+        <div class="ms__text fade">
+          <div class="ms__dot"></div>
+          <div class="ms__when">2018</div>
+          <h3 class="h-title">A community of designers</h3>
+          <p>The studio grows into a community of passionate designers and planners from Singapore, Malaysia and the Philippines, working as an integrated spatial-design practice.</p>
+        </div>
+      </article>
+      <article class="ms ms--right">
+        <div class="ms__media fade"><img src="assets/img/web/IMG_0511.jpg" alt="" loading="lazy"></div>
+        <div class="ms__text fade">
+          <div class="ms__dot"></div>
+          <div class="ms__when">2021</div>
+          <h3 class="h-title">Awards</h3>
+          <p>Five design awards and recognition from Qanvast and Houzz, with over 150 projects designed and 120 realised across residential and commercial work.</p>
+        </div>
+      </article>
+      <article class="ms ms--left">
+        <div class="ms__media fade"><img src="assets/img/web/Maplewoods-24-scaled.jpg" alt="" loading="lazy"></div>
+        <div class="ms__text fade">
+          <div class="ms__dot"></div>
+          <div class="ms__when">Today</div>
+          <h3 class="h-title">World building</h3>
+          <p>From HDB flats and condominiums to landed homes and galleries, every project begins upstream with a single idea strong enough to guide the whole world we build around it.</p>
+        </div>
+      </article>
     </div>
   </section>
   <hr class="rule">
@@ -132,7 +236,7 @@
 <footer class="footer">
   <div class="wrap footer__top">
     <div class="footer__brand">
-      <a href="index.html"><img src="assets/img/logo.png" alt="CREATE"></a>
+      <a href="index.html"><img src="assets/img/logo-white.png" alt="CREATE"></a>
       <p>Singapore's award winning interior design studio. Thoughtful, immersive homes and spaces that blend concept, craft and culture.</p>
     </div>
     <div class="footer__col">
@@ -173,9 +277,12 @@
   </div>
   <div class="wrap footer__bottom">
     <span>&copy; 2026 CREATE Interior Design Co. All rights reserved.</span>
-    <a href="contact.html" class="footer__cta">Start a project</a>
   </div>
 </footer>
-<script src="assets/js/main.js?v=mwcacwe1"></script>
+<a class="wa-float" href="https://wa.me/6591056001?text=Hi%20CREATE%2C%20I%20would%20like%20to%20find%20out%20more%20about%20designing%20my%20home." target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-3.6A8 8 0 1 1 8 19.1z"/><path d="M9 9.5c0 2.5 3 5 5.5 5.5l1-1.5-1.7-.9-.8.8c-1-.4-2-1.4-2.4-2.4l.8-.8-.9-1.7z"/></svg>
+  <span>WhatsApp us</span>
+</a>
+<script src="assets/js/main.js?v=mx5u6mwc"></script>
 </body>
 </html>

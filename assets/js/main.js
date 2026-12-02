@@ -7,6 +7,180 @@
   const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ---------- portfolio intro: hold about 2 s, then lift away into the page ---------- */
+  const ploader = $('.ploader');
+  if (ploader) {
+    if (reduce) ploader.parentNode.removeChild(ploader);
+    else {
+      document.body.classList.add('is-loading');
+      const HOLD = 2000;
+      const t0 = performance.now();
+      const lift = () => {
+        ploader.classList.add('is-out');
+        document.body.classList.add('ploader-reveal');
+        document.body.classList.remove('is-loading');
+        setTimeout(() => ploader.parentNode && ploader.parentNode.removeChild(ploader), 1200);
+      };
+      // wait for the first photos so it never lifts off an empty screen, but never past hold + 1.5 s
+      const firstPics = $$('.ploader__img', ploader).slice(0, 8);
+      Promise.race([
+        Promise.all(firstPics.map(im => (im.decode ? im.decode().catch(() => {}) : null))),
+        new Promise(res => setTimeout(res, HOLD + 1500))
+      ]).then(() => setTimeout(lift, Math.max(0, HOLD - (performance.now() - t0))));
+    }
+  }
+
+  /* ---------- project page: scrolling down slides the story sideways ---------- */
+  const pjHs = $('.pj-hs');
+  if (pjHs) {
+    const track = $('.pj-track', pjHs);
+    const bar = $('.pj-progress__bar i', pjHs);
+    const pics = $$('.pj-ph img', track);
+    const wide = window.matchMedia('(min-width: 861px)');
+    let dist = 0, target = 0, cur = 0, raf = null;
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    function tick() {
+      cur += (target - cur) * 0.1;                          // eased follow, so it glides rather than snaps
+      if (Math.abs(target - cur) < 0.4) cur = target;
+      track.style.transform = `translate3d(${-cur}px,0,0)`;
+      const vw = window.innerWidth;
+      pics.forEach(im => {                                  // gentle parallax inside each photo
+        const fr = im.parentNode.getBoundingClientRect();
+        if (fr.right < -80 || fr.left > vw + 80) return;
+        // shift in px, capped below the 6% the photo overhangs on each side, so its edge never shows
+        const c = clamp((fr.left + fr.width / 2 - vw / 2) / vw, -1, 1);
+        im.style.transform = `translate3d(${(-c * fr.width * 0.05).toFixed(1)}px,0,0)`;
+      });
+      raf = cur !== target ? requestAnimationFrame(tick) : null;
+    }
+    function onScroll() {
+      if (!dist) return;
+      const r = pjHs.getBoundingClientRect();
+      const p = clamp(-r.top / (pjHs.offsetHeight - window.innerHeight), 0, 1);
+      target = p * dist;
+      if (bar) bar.style.transform = `scaleX(${p})`;
+      if (!raf) raf = requestAnimationFrame(tick);
+    }
+    function size() {
+      if (!wide.matches || reduce) { pjHs.style.height = ''; track.style.transform = ''; dist = 0; return; }
+      dist = Math.max(0, track.scrollWidth - window.innerWidth);
+      pjHs.style.height = (window.innerHeight + dist) + 'px';   // tall enough to scroll the whole track past
+      onScroll();
+    }
+    // on phones the native swipe drives the progress line
+    const stage = $('.pj-hs__stage', pjHs);
+    stage.addEventListener('scroll', () => {
+      if (dist || !bar) return;
+      const max = stage.scrollWidth - stage.clientWidth;
+      bar.style.transform = `scaleX(${max > 0 ? stage.scrollLeft / max : 0})`;
+    }, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', size);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
+    size();
+  }
+
+  /* ---------- featured zoom (home): small photo -> full screen -> shifts left -> words in ----------
+     p runs 0 -> 1 while the tall section scrolls past its sticky stage:
+       0.00-0.40  the photo zooms open from a small frame in the middle to the full screen
+       0.40-0.52  it holds full screen for a beat
+       0.52-0.78  it slides into its place on the left (on phones: the top half)
+       0.70-0.95  the words come in one after another on the right (phones: below) */
+  const fz = $('.fz');
+  if (fz) {
+    const stage = $('.fz__stage', fz), ph = $('.fz__ph', fz), img = $('img', ph), label = $('.fz__label', fz);
+    const text = $('.fz__text', fz), ins = $$('.fz__in', fz);
+    const clamp01 = v => Math.min(1, Math.max(0, v));
+    const easeIO = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const seg = (p, a, b) => easeIO(clamp01((p - a) / (b - a)));
+    const mixR = (A, B, t) => A.map((v, i) => v + (B[i] - v) * t);
+    let rects = null, fzRaf = null, cur = 0, target = 0;
+    function layout() {
+      const W = innerWidth, H = innerHeight, pad = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pad')) || 24;
+      const hh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 80;
+      const narrow = W < 861;
+      const w0 = narrow ? W * 0.72 : Math.min(W * 0.42, 620), h0 = w0 * 0.66;
+      const small = [(W - w0) / 2, (H - h0) / 2 + 18, w0, h0];
+      const full = [0, 0, W, H];
+      const end = narrow
+        ? [pad, hh + 8, W - 2 * pad, H * 0.4]
+        : [pad, hh + 30, W * 0.56 - pad, H - hh - 30 - Math.max(40, H * 0.07)];
+      rects = { small, full, end };
+      label.style.top = (small[1] - 38) + 'px';
+      if (narrow) Object.assign(text.style, { left: pad + 'px', right: pad + 'px', top: (end[1] + end[3] + 22) + 'px', bottom: 'auto', justifyContent: 'flex-start' });
+      else Object.assign(text.style, { left: (W * 0.56 + Math.min(72, W * 0.04)) + 'px', right: pad + 'px', top: end[1] + 'px', bottom: (H - end[1] - end[3]) + 'px', justifyContent: 'center' });
+    }
+    function paintFz(p) {
+      const z = seg(p, 0, 0.40), s = seg(p, 0.52, 0.78);
+      const r = z < 1 ? mixR(rects.small, rects.full, z) : mixR(rects.full, rects.end, s);
+      ph.style.left = r[0] + 'px'; ph.style.top = r[1] + 'px'; ph.style.width = r[2] + 'px'; ph.style.height = r[3] + 'px';
+      img.style.transform = `scale(${1.12 - 0.12 * z})`;
+      label.style.opacity = 1 - clamp01(p / 0.12);
+      ins.forEach((el, i) => {
+        const t = seg(p, 0.70 + i * 0.05, 0.82 + i * 0.05);
+        el.style.opacity = t; el.style.transform = `translateY(${(1 - t) * 22}px)`;
+      });
+    }
+    function fzMeasure() {
+      const rr = fz.getBoundingClientRect();
+      target = clamp01(-rr.top / (fz.offsetHeight - innerHeight));
+      if (!fzRaf) fzRaf = requestAnimationFrame(fzTick);
+    }
+    function fzTick() {
+      cur += (target - cur) * 0.16;
+      if (Math.abs(target - cur) < 0.0005) cur = target;
+      paintFz(cur);
+      fzRaf = cur !== target ? requestAnimationFrame(fzTick) : null;
+    }
+    if (reduce) fz.classList.add('is-static');
+    else {
+      layout(); paintFz(0); fzMeasure();
+      addEventListener('scroll', fzMeasure, { passive: true });
+      addEventListener('resize', () => { layout(); paintFz(cur); fzMeasure(); });
+    }
+  }
+
+  /* ---------- counters: numbers count up from 0 when they come into view ---------- */
+  const counters = $$('[data-count]');
+  if (counters.length && 'IntersectionObserver' in window && !reduce) {
+    counters.forEach(el => { el.textContent = '0'; });
+    const cio = new IntersectionObserver(entries => entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      cio.unobserve(en.target);
+      const el = en.target, end = +el.dataset.count, dur = 1400 + Math.min(1200, end * 6);
+      const t0 = performance.now();
+      const step = now => {
+        const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(end * e).toLocaleString('en-SG');
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }), { threshold: 0.6 });
+    counters.forEach(el => cio.observe(el));
+  }
+
+  /* ---------- testimonials: one review at a time, fading, with a progress line ---------- */
+  const quotesBox = $('.quotes');
+  if (quotesBox) {
+    const qItems = $$('.quote', quotesBox);
+    const qDots = $$('.quotes__dots button');
+    const qBar = $('.quotes__bar i');
+    const HOLD = 7000;                                    // ms each review stays
+    let qi = 0, qTimer = null, qPaused = false;
+    document.documentElement.style.setProperty('--quote-ms', HOLD + 'ms');
+    function qShow(n) {
+      qi = (n + qItems.length) % qItems.length;
+      qItems.forEach((q, k) => q.classList.toggle('is-on', k === qi));
+      qDots.forEach((d, k) => d.classList.toggle('is-on', k === qi));
+      if (qBar) { qBar.classList.remove('is-run'); void qBar.offsetWidth; if (!qPaused && !reduce) qBar.classList.add('is-run'); }
+    }
+    function qPlay() { clearInterval(qTimer); if (!reduce) qTimer = setInterval(() => { if (!qPaused) qShow(qi + 1); }, HOLD); }
+    qDots.forEach((d, k) => d.addEventListener('click', () => { qShow(k); qPlay(); }));
+    quotesBox.addEventListener('mouseenter', () => { qPaused = true; if (qBar) qBar.classList.remove('is-run'); });
+    quotesBox.addEventListener('mouseleave', () => { qPaused = false; qShow(qi); qPlay(); });
+    qShow(0); qPlay();
+  }
+
   /* ---------- menu ---------- */
   const menuBtn = $('.menu-btn');
   if (menuBtn) {
@@ -47,14 +221,48 @@
     window.addEventListener('pageshow', e => { if (e.persisted) curtain.className = 'curtain'; });
   }
 
-  /* ---------- scroll reveal ---------- */
-  const fades = $$('.fade');
-  if (fades.length && 'IntersectionObserver' in window) {
+  /* ---------- scroll reveal, queued left to right ----------
+     Text and photos fade in as they come into view. Everything that arrives together is
+     put in a queue and shown one after another, left to right and top to bottom, so a row
+     of photos comes in picture by picture and a heading comes in before its paragraph.
+     Text: .q (a short rise). Photos and cards: .q-ph (a rise while the photo settles from a
+     slight zoom). Sections with their own motion (hero, reel, stacked process cards,
+     testimonials, word-by-word statements) are left alone. */
+  const Q_TEXT = 'main h1, main h2, main h3, main p, main .label, main .btn, main .ul, main .h-section, main .stats, main .page-title, .footer__brand, .footer__col, .footer__bottom';
+  const Q_PH = '.tile, .svc__item, .fh__img, .pj-ph, .pj-nav a, .contact__map, .feat__lead, .feat__row';
+  const Q_SKIP = '.fz, .hero, .ploader, .gprev, .pstack, .reel, .quotes, .menu, .words, .tile, .svc__item, .pj-nav, .curtain, .fh__logos, .feat__row, .feat__lead, .faq__a';
+  const marked = new Set($$('.fade'));
+  $$(Q_PH).forEach(el => { if (!el.closest('.fade')) { el.classList.add('q-ph'); marked.add(el); } });
+  $$(Q_TEXT).forEach(el => {
+    if (marked.has(el) || el.closest(Q_SKIP) || el.closest('.fade')) return;
+    for (let a = el.parentElement; a; a = a.parentElement) if (marked.has(a)) return;   // its block already fades
+    el.classList.add('q'); marked.add(el);
+  });
+  const qs = [...marked];
+  const STEP_Q = 120;                                 // gap between two items in the queue
+  let qEnd = 0;
+  if (qs.length && 'IntersectionObserver' in window && !reduce) {
     const io = new IntersectionObserver(entries => {
-      entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
-    fades.forEach(f => io.observe(f));
-  } else fades.forEach(f => f.classList.add('is-in'));
+      const inn = entries.filter(e => e.isIntersecting).map(e => e.target);
+      if (!inn.length) return;
+      const pos = new Map(inn.map(el => [el, el.getBoundingClientRect()]));
+      inn.sort((a, b) => {
+        const ra = pos.get(a), rb = pos.get(b);
+        return Math.abs(ra.top - rb.top) > 40 ? ra.top - rb.top : ra.left - rb.left;
+      });
+      const now = performance.now();
+      const start = Math.min(500, Math.max(0, qEnd - now));   // join a queue still running, never wait long
+      inn.forEach((el, i) => {
+        const d = start + i * STEP_Q;
+        el.style.setProperty('--qd', d + 'ms');
+        el.classList.add('is-in');
+        io.unobserve(el);
+        setTimeout(() => el.style.setProperty('--qd', '0ms'), d + 1600);   // later hovers keep their own timing
+      });
+      qEnd = now + start + inn.length * STEP_Q;
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
+    qs.forEach(el => io.observe(el));
+  } else qs.forEach(el => el.classList.add('is-in'));
 
   /* ---------- word-by-word reveal, driven by scroll (scrubs, smoothed) ---------- */
   const wordBlocks = $$('.words');
@@ -76,39 +284,42 @@
       };
       walk(block);
     });
-    const words = $$('.words .w');
-    const perBlock = wordBlocks.map(b => $$('.w', b));
-    let cur = 0, target = 0, raf = null;
+    // Each block runs its own sweep, tied to its own place on the page: the words start faint
+    // and turn solid one by one as you scroll, with a bronze highlight running just ahead.
+    // Big statements take most of a screen of scrolling to read in; small labels go quickly.
+    const blocks = wordBlocks.map(b => ({ el: b, ws: $$('.w', b), cur: 0, target: 0, big: b.classList.contains('h-statement') }));
+    const FAINT = 0.14;
+    let raf = null;
     const vh = () => window.innerHeight;
     function measure() {
-      // progress 0 → 1 as the first block travels from the bottom of the screen up to ~35% from the top
-      const r = wordBlocks[0].parentElement.getBoundingClientRect();
-      const from = vh() * 0.95, to = vh() * 0.3;
-      target = Math.min(1, Math.max(0, (from - r.top) / (from - to)));
-      if (reduce) { cur = target; paint(); return; }
-      if (!raf) raf = requestAnimationFrame(tick);
+      blocks.forEach(b => {
+        const r = b.el.getBoundingClientRect();
+        const from = vh() * 0.9;                                          // starts as the block comes up into view
+        const dist = b.big ? vh() * 0.45 + r.height * 0.6 : vh() * 0.25;  // ...and is fully read by about mid screen
+        b.target = Math.min(1, Math.max(0, (from - r.top) / dist));
+        if (reduce) { b.cur = b.target; paint(b); }
+      });
+      if (!reduce && !raf) raf = requestAnimationFrame(tick);
     }
     function tick() {
-      cur += (target - cur) * 0.12;                     // smoothing
-      paint();
-      raf = Math.abs(target - cur) > 0.002 ? requestAnimationFrame(tick) : null;
-      if (!raf) { cur = target; paint(); }
+      let moving = false;
+      blocks.forEach(b => {
+        if (Math.abs(b.target - b.cur) < 0.001) return;
+        b.cur += (b.target - b.cur) * 0.14;                  // smoothing
+        if (Math.abs(b.target - b.cur) < 0.001) b.cur = b.target; else moving = true;
+        paint(b);
+      });
+      raf = moving ? requestAnimationFrame(tick) : null;
     }
-    function paint() {
-      let offset = 0;
-      const total = words.length;
-      perBlock.forEach(list => {
-        list.forEach((w, i) => {
-          const k = (offset + i) / total;                // each word gets its own slot in the sweep
-          const v = Math.min(1, Math.max(0, (cur - k * 0.7) / 0.3));
-          const e = 1 - Math.pow(1 - v, 3);
-          w.style.opacity = e;
-          w.style.transform = `translateY(${(1 - e) * 0.6}em)`;
-          w.style.filter = `blur(${(1 - e) * 4}px)`;
-          const hv = (cur - k * 0.7) / 0.06;                     // a narrow red band, two words wide, racing ahead of the reveal
-          w.classList.toggle('is-hot', hv > 0 && hv < 1);
-        });
-        offset += list.length;
+    function paint(b) {
+      const n = b.ws.length;
+      b.ws.forEach((w, i) => {
+        const k = i / n;                                     // each word gets its own slot in the sweep
+        const v = Math.min(1, Math.max(0, (b.cur * 1.15 - k) * n / 2.2));   // ~2 words fading at a time
+        const e = 1 - Math.pow(1 - v, 2);
+        w.style.opacity = FAINT + (1 - FAINT) * e;
+        w.style.transform = `translateY(${(1 - e) * 0.18}em)`;
+        w.classList.toggle('is-hot', v > 0.05 && v < 0.95);
       });
     }
     window.addEventListener('scroll', measure, { passive: true });
@@ -122,19 +333,22 @@
     const tiles = $$('.tile', grid);
     const canHover = window.matchMedia('(hover: hover)').matches;
 
-    // grid-to-full preview: hovering a tile makes neighbouring tiles combine into one panel
-    // that plays through the project's photos. With every photo the panel re-combines into a
-    // different block of cells (2x2, a full row, 3x2, ...), so the shape keeps changing.
+    // grid-to-full preview (as on brilliancetech.ai): hovering a tile opens a wide preview over
+    // the two cards on the OTHER half of the same row, so it sits right where you are looking and
+    // nothing dims. Two cards side by side are close to 16:9, the shape most of the photos were
+    // taken in. The photo first shows as two pieces in those two cells, then the gap between
+    // them closes and they join into one image, which plays through the project's photos.
     if (canHover && !reduce) {
       const prev = document.createElement('a');
       prev.className = 'gprev';
-      prev.innerHTML = '<div class="gprev__imgs"><img alt="" decoding="async"><img alt="" decoding="async"></div><div class="gprev__cta">View project</div><div class="gprev__cap"><span class="t"></span><span class="s"></span></div>';
+      prev.innerHTML = '<div class="gprev__imgs"><img alt="" decoding="async"><img alt="" decoding="async"></div>' +
+        '<i class="gprev__gut gprev__gut--v"></i><i class="gprev__gut gprev__gut--h"></i>' +
+        '<div class="gprev__cta">View project</div><div class="gprev__cap"><span class="t"></span><span class="s"></span></div>';
       grid.appendChild(prev);
-      const pimgs = $$('img', prev), capT = $('.t', prev), capS = $('.s', prev);
-      const SHAPES = [[2, 2], [4, 1], [3, 2], [2, 2], [4, 2], [2, 1]];   // [columns, rows] of cells
-      const STEP = 1300;
-      let timer = null, idx = 0, imgs = [], on = 0, active = null, hideT = null, shapeI = 0;
-      let mx = 0, my = 0;                                   // last pointer position (viewport)
+      const pimgs = $$('.gprev__imgs img', prev), capT = $('.t', prev), capS = $('.s', prev);
+      const gutV = $('.gprev__gut--v', prev), gutH = $('.gprev__gut--h', prev);
+      const STEP = 1600;                                  // after the first join, photos just play: one crossfade every 1.6 s
+      let timer = null, idx = 0, imgs = [], on = 0, active = null, hideT = null, block = '';
 
       // grid geometry in cells
       function geo() {
@@ -146,39 +360,44 @@
         const rows = Math.ceil(vis.length / cols);
         return { g, cw: r.width, ch: r.height, gx, gy, cols, rows, ox: r.left - g.left, oy: r.top - g.top };
       }
-      // which cell is the pointer over right now
-      function cellAt(G) {
-        const x = mx - G.g.left - G.ox, y = my - G.g.top - G.oy;
-        return {
-          c: Math.max(0, Math.min(G.cols - 1, Math.floor((x + G.gx / 2) / (G.cw + G.gx)))),
-          r: Math.max(0, Math.min(G.rows - 1, Math.floor((y + G.gy / 2) / (G.ch + G.gy))))
-        };
+      // the two cards on the opposite half from the hovered tile, on the hovered tile's own row
+      function blockFor(tile, G) {
+        const r = tile.getBoundingClientRect();
+        const c = Math.round((r.left - G.g.left - G.ox) / (G.cw + G.gx));
+        const row = Math.round((r.top - G.g.top - G.oy) / (G.ch + G.gy));
+        const half = Math.floor(G.cols / 2);
+        const c0 = c < half ? G.cols - 2 : 0;
+        const r0 = row;
+        return { c0, r0 };
       }
-      // lay the panel over a block of `shape` cells that always contains the pointer's cell
-      function place(shape, fromTile) {
+      function place(tile) {
         const G = geo();
-        const sc = Math.min(shape[0], G.cols), sr = Math.min(shape[1], G.rows);
-        const at = cellAt(G);
-        const c0 = Math.max(0, Math.min(at.c - Math.floor((sc - 1) / 2), G.cols - sc));
-        const r0 = Math.max(0, Math.min(at.r, G.rows - sr));
-        const rect = {
-          left: G.ox + c0 * (G.cw + G.gx), top: G.oy + r0 * (G.ch + G.gy),
-          width: sc * G.cw + (sc - 1) * G.gx, height: sr * G.ch + (sr - 1) * G.gy
-        };
-        if (fromTile) {                                    // first bloom starts from the hovered tile itself
-          const r = fromTile.getBoundingClientRect();
-          prev.style.transition = 'none';
-          prev.style.left = (r.left - G.g.left) + 'px'; prev.style.top = (r.top - G.g.top) + 'px';
-          prev.style.width = r.width + 'px'; prev.style.height = r.height + 'px';
-          void prev.offsetWidth;
-          prev.style.transition = '';
-        }
-        prev.style.left = rect.left + 'px'; prev.style.top = rect.top + 'px';
-        prev.style.width = rect.width + 'px'; prev.style.height = rect.height + 'px';
+        const { c0, r0 } = blockFor(tile, G);
+        prev.style.left = (G.ox + c0 * (G.cw + G.gx)) + 'px';
+        prev.style.top = (G.oy + r0 * (G.ch + G.gy)) + 'px';
+        prev.style.width = (2 * G.cw + G.gx) + 'px';
+        prev.style.height = G.ch + 'px';
+        // the gutter bar sits exactly over the gap between the two cells
+        prev.style.setProperty('--gx', G.gx + 'px');
+        prev.style.setProperty('--gy', G.gy + 'px');
+        prev.style.setProperty('--cw', G.cw + 'px');
+        prev.style.setProperty('--ch', G.ch + 'px');
+        return c0 + ',' + r0;
       }
-      // Photos are decoded off-screen first, so a large image never holds up the shape animation.
+      // two pieces -> one image: the gutter appears at once, then closes
+      function join() {
+        prev.classList.add('is-instant');
+        prev.classList.remove('is-joined');
+        void prev.offsetWidth;
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          prev.classList.remove('is-instant');
+          prev.classList.add('is-joined');
+        }));
+      }
+      function clearFlip() {}                              // (kept as a no-op: older per-photo split removed)
+      // Photos are decoded off-screen first, so a large image never holds up the animation.
       let token = 0;
-      const ready = {};                                    // src -> Promise resolved once decoded
+      const ready = {};
       function prep(src) {
         if (!ready[src]) {
           const im = new Image(); im.decoding = 'async'; im.src = src;
@@ -195,50 +414,48 @@
           next.src = src;
           next.classList.add('is-on'); cur.classList.remove('is-on'); on = 1 - on;
         });
-        prep(imgs[(idx + 1) % imgs.length]);               // warm up the one after
-      }
-      function step() {
-        shapeI = (shapeI + 1) % SHAPES.length;
-        place(SHAPES[shapeI]);                              // re-combine into the next shape...
-        show(idx + 1);                                      // ...as the next photo fades in
+        prep(imgs[(idx + 1) % imgs.length]);
       }
       function openFor(tile) {
         clearTimeout(hideT);
         if (active === tile) return;
-        const first = !grid.classList.contains('is-previewing');
         active = tile;
-        // the panel gets large, so use the full-size photos rather than the tile thumbnails
         imgs = (tile.dataset.imgs || '').split('|').filter(Boolean).map(s => s.replace('/thumb/', '/web/'));
         if (!imgs.length) return;
         prev.href = tile.getAttribute('href');
         capT.textContent = $('.tile__meta .t', tile).textContent;
         capS.textContent = $('.tile__meta .s', tile).textContent;
-        shapeI = 0;
-        place(SHAPES[0], first ? tile : null);
+        const opening = !grid.classList.contains('is-previewing');
+        const where = place(tile);
+        if (opening || where !== block) prev.classList.add('is-jump');   // no sliding across the grid
+        else prev.classList.remove('is-jump');
+        block = where;
         grid.classList.add('is-previewing');
         clearInterval(timer);
+        clearFlip();
         const cover = $('.tile__img img', tile);
         pimgs.forEach(x => x.classList.remove('is-on')); on = 0;
+        token++;
         pimgs[0].src = cover.currentSrc || cover.src;       // instant: the cover that is already loaded
         pimgs[0].classList.add('is-on');
-        idx = 0; show(0);
-        timer = setInterval(step, STEP);
+        idx = 0;
+        join();
+        prep(imgs[0]).then(() => { if (active === tile) show(0); });
+        if (imgs[1]) prep(imgs[1]);
+        // the two-card split happens once, on opening; after that the photos simply play
+        timer = setInterval(() => show(idx + 1), STEP);
       }
       function closeAll() {
         hideT = setTimeout(() => {
-          clearInterval(timer); timer = null; active = null; token++;
+          clearInterval(timer); timer = null; active = null; token++; block = ''; clearFlip();
           grid.classList.remove('is-previewing');
+          prev.classList.remove('is-joined');
         }, 80);
       }
-      grid.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
-      tiles.forEach(tile => tile.addEventListener('mouseenter', e => {
-        if (e.clientX || e.clientY) { mx = e.clientX; my = e.clientY; }
-        else { const r = tile.getBoundingClientRect(); mx = r.left + r.width / 2; my = r.top + r.height / 2; }
-        openFor(tile);
-      }));
+      tiles.forEach(tile => tile.addEventListener('mouseenter', () => openFor(tile)));
       prev.addEventListener('mouseenter', () => clearTimeout(hideT));
       grid.addEventListener('mouseleave', closeAll);
-      window.addEventListener('resize', () => { if (active) place(SHAPES[shapeI]); });
+      window.addEventListener('resize', () => { if (active) place(active); });
     }
 
     // filter + search

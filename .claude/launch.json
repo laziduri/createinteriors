@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "site", "runtimeExecutable": "python3", "runtimeArgs": [".claude/serve.py", "8790"], "port": 8790 }
+    { "name": "site", "runtimeExecutable": "python3", "runtimeArgs": [".claude/serve.py", "8795"], "port": 8795 },
+    { "name": "site-sidescroll", "runtimeExecutable": "python3", "runtimeArgs": [".claude/serve.py", "8791", "preview-sidescroll"], "port": 8791 }
   ]
 }

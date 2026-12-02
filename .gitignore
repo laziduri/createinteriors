@@ -13,3 +13,9 @@ node_modules/
 .claude/*
 !.claude/launch.json
 !.claude/serve.py
+
+# Logo concept explorations (not part of the site)
+logo-concepts/
+
+# Side-by-side local preview of the side-scrolling project pages
+preview-sidescroll/

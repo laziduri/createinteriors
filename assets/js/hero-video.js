@@ -50,7 +50,6 @@
     if (logo) logo.classList.remove('is-on');
     wordsStop();
     if (copy) { copy.style.transition = 'opacity 0.6s, transform 0.6s'; copy.style.opacity = 1; copy.style.transform = 'translateY(-50%)'; }
-    try { sessionStorage.setItem('hero-inside', '1'); } catch (_) {}
   }
 
   // hold the clip on the house front
@@ -106,9 +105,28 @@
   });
   window.addEventListener('scroll', () => { if ((CUT > 0 || START_ON_SCROLL) && phase === 'front' && window.scrollY > 0) zoomIn(); setDark(); }, { passive: true });
 
-  // returning within the same session: go straight to the inside frame
+  // The film is the welcome: it plays only the first time someone lands on the home page.
+  // After that (going back to Home, opening it in another tab, coming back later the same
+  // day) the hero opens straight on the inside frame with the headline. It is marked as seen
+  // as soon as it is offered, so leaving mid-way does not make it play again. It plays again
+  // only after 12 hours away.
+  const SEEN_KEY = 'create-hero-seen', SEEN_FOR = 12 * 60 * 60 * 1000;
   let seen = false;
-  try { seen = sessionStorage.getItem('hero-inside') === '1'; } catch (_) {}
+  try {
+    const t = +localStorage.getItem(SEEN_KEY) || 0;
+    seen = Date.now() - t < SEEN_FOR || sessionStorage.getItem('hero-inside') === '1';
+    if (!seen) localStorage.setItem(SEEN_KEY, String(Date.now()));
+    sessionStorage.setItem('hero-inside', '1');
+  } catch (_) {}
+
+  // Back button: the browser may restore the page exactly as it was left, even mid-film.
+  // Jump to the end state instead of resuming.
+  window.addEventListener('pageshow', e => {
+    if (!e.persisted || phase === 'inside') return;
+    video.pause();
+    try { video.currentTime = Math.max(0, (video.duration || 9.9) - 0.05); } catch (_) {}
+    finish();
+  });
 
   if (reduce || seen) {
     video.removeAttribute('autoplay');
