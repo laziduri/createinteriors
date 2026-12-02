@@ -801,7 +801,7 @@ function about() {
 }
 
 /* ---------- CONTACT ---------- */
-const MAP_QUERY = '8 Ubi Road 2, #06-10, Zervex, Singapore 408538';   // studio address (drives the map pin)
+const MAP_QUERY = 'Zervex, 8 Ubi Road 2, Singapore 408538';   // pins the Zervex building (CREATE has no Google listing yet; the one at #06-10 is T Create, a different company)
 function contact() {
   const r = '';
   return head(r, 'Contact Us — CREATE Interior Architects', 'Start a project with CREATE Interior Design, Singapore. Tell us about your home or space.', '', 'contact.html') + `

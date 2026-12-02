@@ -969,7 +969,7 @@ body.hero-hold { overflow: hidden; }
 .contact__title { margin: 0 0 8px; font-family: var(--font-head); font-weight: 400; font-size: clamp(20px, 2vw, 26px); letter-spacing: 0.5px; }
 .contact__sub { margin: 0 0 34px; color: var(--muted); font-size: 14px; }
 .contact__map { padding-top: clamp(56px, 7vw, 110px); }
-.contact__map iframe { display: block; width: 100%; aspect-ratio: 16 / 7; min-height: 320px; border: 0; filter: grayscale(1); }
+.contact__map iframe { display: block; width: 100%; aspect-ratio: 16 / 7; min-height: 320px; border: 0; }
 @media (max-width: 860px) {
   .contact { grid-template-columns: 1fr; }
   .contact__intro { position: static; }
